@@ -457,29 +457,11 @@ public:
         return _query_options.partitioned_hash_agg_rows_threshold;
     }
 
-    std::vector<TTabletCommitInfo> tablet_commit_infos() const {
-        std::lock_guard<std::mutex> lock(_tablet_infos_mutex);
+    const std::vector<TTabletCommitInfo>& tablet_commit_infos() const {
         return _tablet_commit_infos;
     }
 
-    void add_tablet_commit_infos(std::vector<TTabletCommitInfo>& commit_infos) {
-        std::lock_guard<std::mutex> lock(_tablet_infos_mutex);
-        _tablet_commit_infos.insert(_tablet_commit_infos.end(),
-                                    std::make_move_iterator(commit_infos.begin()),
-                                    std::make_move_iterator(commit_infos.end()));
-    }
-
-    std::vector<TErrorTabletInfo> error_tablet_infos() const {
-        std::lock_guard<std::mutex> lock(_tablet_infos_mutex);
-        return _error_tablet_infos;
-    }
-
-    void add_error_tablet_infos(std::vector<TErrorTabletInfo>& tablet_infos) {
-        std::lock_guard<std::mutex> lock(_tablet_infos_mutex);
-        _error_tablet_infos.insert(_error_tablet_infos.end(),
-                                   std::make_move_iterator(tablet_infos.begin()),
-                                   std::make_move_iterator(tablet_infos.end()));
-    }
+    std::vector<TTabletCommitInfo>& tablet_commit_infos() { return _tablet_commit_infos; }
 
     std::vector<THivePartitionUpdate> hive_partition_updates() const {
         std::lock_guard<std::mutex> lock(_hive_partition_updates_mutex);
@@ -500,6 +482,10 @@ public:
         std::lock_guard<std::mutex> lock(_iceberg_commit_datas_mutex);
         _iceberg_commit_datas.emplace_back(iceberg_commit_data);
     }
+
+    const std::vector<TErrorTabletInfo>& error_tablet_infos() const { return _error_tablet_infos; }
+
+    std::vector<TErrorTabletInfo>& error_tablet_infos() { return _error_tablet_infos; }
 
     // local runtime filter mgr, the runtime filter do not have remote target or
     // not need local merge should regist here. the instance exec finish, the local
@@ -816,7 +802,6 @@ private:
     int64_t _error_row_number;
     std::string _error_log_file_path;
     std::ofstream* _error_log_file = nullptr; // error file path, absolute path
-    mutable std::mutex _tablet_infos_mutex;
     std::vector<TTabletCommitInfo> _tablet_commit_infos;
     std::vector<TErrorTabletInfo> _error_tablet_infos;
     int _max_operator_id = 0;

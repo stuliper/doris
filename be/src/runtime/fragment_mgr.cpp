@@ -558,27 +558,35 @@ void FragmentMgr::coordinator_callback(const ReportStatusRequest& req) {
                 }
             }
         }
-        if (auto tci = req.runtime_state->tablet_commit_infos(); !tci.empty()) {
+        if (!req.runtime_state->tablet_commit_infos().empty()) {
             params.__isset.commitInfos = true;
-            params.commitInfos.insert(params.commitInfos.end(), tci.begin(), tci.end());
+            params.commitInfos.reserve(req.runtime_state->tablet_commit_infos().size());
+            for (auto& info : req.runtime_state->tablet_commit_infos()) {
+                params.commitInfos.push_back(info);
+            }
         } else if (!req.runtime_states.empty()) {
             for (auto* rs : req.runtime_states) {
-                if (auto rs_tci = rs->tablet_commit_infos(); !rs_tci.empty()) {
+                if (!rs->tablet_commit_infos().empty()) {
                     params.__isset.commitInfos = true;
-                    params.commitInfos.insert(params.commitInfos.end(), rs_tci.begin(),
-                                              rs_tci.end());
+                    params.commitInfos.insert(params.commitInfos.end(),
+                                              rs->tablet_commit_infos().begin(),
+                                              rs->tablet_commit_infos().end());
                 }
             }
         }
-        if (auto eti = req.runtime_state->error_tablet_infos(); !eti.empty()) {
+        if (!req.runtime_state->error_tablet_infos().empty()) {
             params.__isset.errorTabletInfos = true;
-            params.errorTabletInfos.insert(params.errorTabletInfos.end(), eti.begin(), eti.end());
+            params.errorTabletInfos.reserve(req.runtime_state->error_tablet_infos().size());
+            for (auto& info : req.runtime_state->error_tablet_infos()) {
+                params.errorTabletInfos.push_back(info);
+            }
         } else if (!req.runtime_states.empty()) {
             for (auto* rs : req.runtime_states) {
-                if (auto rs_eti = rs->error_tablet_infos(); !rs_eti.empty()) {
+                if (!rs->error_tablet_infos().empty()) {
                     params.__isset.errorTabletInfos = true;
-                    params.errorTabletInfos.insert(params.errorTabletInfos.end(), rs_eti.begin(),
-                                                   rs_eti.end());
+                    params.errorTabletInfos.insert(params.errorTabletInfos.end(),
+                                                   rs->error_tablet_infos().begin(),
+                                                   rs->error_tablet_infos().end());
                 }
             }
         }
